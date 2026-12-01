@@ -26,8 +26,15 @@ void CardFilterModel::setZoneId(const QString &zoneId)
         return;
 
     m_zoneId = zoneId;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    beginFilterChange();
+    setFilterRole(CardModel::ZoneIdRole);
+    setFilterFixedString(zoneId);
+    endFilterChange();
+#else
     setFilterRole(CardModel::ZoneIdRole);
     setFilterFixedString(zoneId);
     invalidateFilter();
+#endif
     emit zoneIdChanged();
 }
