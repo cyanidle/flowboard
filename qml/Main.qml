@@ -11,8 +11,6 @@ ApplicationWindow {
     title: "flowboard"
     color: Theme.bg
 
-    readonly property real uiScale: appSettings.scale
-
     property string activeZoneId: ""
 
     function createCardInZone(zoneId) {
@@ -55,92 +53,43 @@ ApplicationWindow {
         onActivated: window.createCard()
     }
 
-    Item {
-        id: scaledRoot
-        width: window.width / window.uiScale
-        height: window.height / window.uiScale
-        scale: window.uiScale
-        transformOrigin: Item.TopLeft
+    Column {
+        anchors.fill: parent
 
-        Column {
-            anchors.fill: parent
+        TopBar {
+            id: topBar
+            width: parent.width
+            syncStatus: sync.status
+            syncBusy: sync.busy
+            syncEnabled: sync.enabled
 
-            TopBar {
-                id: topBar
-                width: parent.width
-                syncStatus: sync.status
-                syncBusy: sync.busy
-                syncEnabled: sync.enabled
-
-                onSettingsRequested: settingsDialog.open()
-            }
-
-            BoardView {
-                id: boardView
-                width: parent.width
-                height: parent.height - topBar.height
-                activeZoneId: window.activeZoneId
-
-                onActiveZoneChosen: (zoneId) => window.activeZoneId = zoneId
-                onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)
-                onCardAddRequested: (zoneId) => window.createCardInZone(zoneId)
-                onZoneEditRequested: (zoneId) => zoneDialog.openForZone(zoneId, false)
-                onZoneAddRequested: (x, y) => window.createZoneAt(x, y)
-            }
+            onSettingsRequested: settingsDialog.open()
         }
 
-        CardDialog {
-            id: cardDialog
+        BoardView {
+            id: boardView
+            width: parent.width
+            height: parent.height - topBar.height
+            activeZoneId: window.activeZoneId
+
+            onActiveZoneChosen: (zoneId) => window.activeZoneId = zoneId
+            onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)
+            onCardAddRequested: (zoneId) => window.createCardInZone(zoneId)
+            onZoneEditRequested: (zoneId) => zoneDialog.openForZone(zoneId, false)
+            onZoneAddRequested: (x, y) => window.createZoneAt(x, y)
         }
+    }
 
-        ZoneDialog {
-            id: zoneDialog
-        }
+    CardDialog {
+        id: cardDialog
+    }
 
-        SettingsDialog {
-            id: settingsDialog
-            scaleValue: window.uiScale
+    ZoneDialog {
+        id: zoneDialog
+    }
 
-            onScaleRequested: (value) => appSettings.scale = value
-        }
-
-        Rectangle {
-            id: toast
-
-            function show(message) {
-                toastText.text = message
-                toast.visible = true
-                hideTimer.restart()
-            }
-
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 24
-            width: Math.min(toastText.implicitWidth + 40, scaledRoot.width - 80)
-            height: 44
-            radius: 10
-            color: "#3b2028"
-            border.width: 1
-            border.color: Theme.danger
-            visible: false
-            z: 10000
-
-            Text {
-                id: toastText
-                anchors.centerIn: parent
-                width: parent.width - 32
-                horizontalAlignment: Text.AlignHCenter
-                color: Theme.danger
-                font.pixelSize: 13
-                elide: Text.ElideRight
-            }
-
-            Timer {
-                id: hideTimer
-                interval: 4000
-                onTriggered: toast.visible = false
-            }
-        }
+    SettingsDialog {
+        id: settingsDialog
     }
 
     Connections {
@@ -152,6 +101,44 @@ ApplicationWindow {
 
         function onErrorOccurred(message) {
             toast.show(message)
+        }
+    }
+
+    Rectangle {
+        id: toast
+
+        function show(message) {
+            toastText.text = message
+            toast.visible = true
+            hideTimer.restart()
+        }
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24
+        width: Math.min(toastText.implicitWidth + 40, window.width - 80)
+        height: 44
+        radius: 10
+        color: "#3b2028"
+        border.width: 1
+        border.color: Theme.danger
+        visible: false
+        z: 10000
+
+        Text {
+            id: toastText
+            anchors.centerIn: parent
+            width: parent.width - 32
+            horizontalAlignment: Text.AlignHCenter
+            color: Theme.danger
+            font.pixelSize: 13
+            elide: Text.ElideRight
+        }
+
+        Timer {
+            id: hideTimer
+            interval: 4000
+            onTriggered: toast.visible = false
         }
     }
 }

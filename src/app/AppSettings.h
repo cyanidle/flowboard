@@ -14,6 +14,8 @@ public:
     static constexpr qreal kMinScale = 0.6;
     static constexpr qreal kMaxScale = 2.0;
 
+    static qreal storedScale();
+
     explicit AppSettings(QObject *parent = nullptr);
 
     qreal scale() const { return m_scale; }
@@ -21,6 +23,8 @@ public:
 
     qreal minScale() const { return kMinScale; }
     qreal maxScale() const { return kMaxScale; }
+
+    Q_INVOKABLE void restartApplication();
 
 signals:
     void scaleChanged();

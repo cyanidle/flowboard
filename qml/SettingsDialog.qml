@@ -6,49 +6,52 @@ Dialog {
     id: root
 
     property bool autoSync: false
-    property real scaleValue: 1
+    property real appliedScale: appSettings.scale
     property real scaleDraft: 1
 
-    readonly property real uiScale: appSettings.scale > 0 ? appSettings.scale : 1
+    readonly property bool scaleDirty: Math.abs(scaleDraft - appliedScale) > 0.001
 
     modal: true
     anchors.centerIn: parent
-    width: Math.min(520 * uiScale, (parent ? parent.width : 800) - 80)
-    height: (body.implicitHeight + 40) * uiScale
+    width: Math.min(520, (parent ? parent.width : 800) - 80)
+    height: body.implicitHeight + 40
     padding: 0
     closePolicy: Popup.CloseOnEscape
 
     background: Rectangle {
         color: Theme.panel
-        radius: 14 * root.uiScale
+        radius: 14
         border.width: 1
         border.color: Theme.panelBorder
     }
 
-    signal scaleRequested(real value)
+    function changeScale(value) {
+        scaleDraft = Math.max(appSettings.minScale,
+                              Math.min(appSettings.maxScale, Math.round(value * 10) / 10))
+    }
 
-    function applyScale(value) {
-        const clamped = Math.max(appSettings.minScale,
-                                 Math.min(appSettings.maxScale, Math.round(value * 10) / 10))
-        scaleDraft = clamped
-        scaleRequested(clamped)
+    function save(restart) {
+        sync.serverUrl = urlField.text
+        sync.token = tokenField.text
+        sync.enabled = root.autoSync && urlField.text.trim().length > 0
+        if (root.scaleDirty)
+            appSettings.scale = root.scaleDraft
+        root.close()
+        if (restart)
+            appSettings.restartApplication()
+        else
+            sync.syncNow()
     }
 
     onOpened: {
         urlField.text = sync.serverUrl
         tokenField.text = sync.token
         autoSync = sync.enabled
-        scaleDraft = scaleValue
+        scaleDraft = appSettings.scale
     }
 
-    Item {
-        width: parent.width / root.uiScale
-        height: parent.height / root.uiScale
-        scale: root.uiScale
-        transformOrigin: Item.TopLeft
-
-        Column {
-            id: body
+    Column {
+        id: body
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -85,7 +88,7 @@ Dialog {
                     text: "−"
                     width: 36
                     enabled: root.scaleDraft > appSettings.minScale
-                    onClicked: root.applyScale(root.scaleDraft - 0.1)
+                    onClicked: root.changeScale(root.scaleDraft - 0.1)
                 }
 
                 Text {
@@ -102,9 +105,19 @@ Dialog {
                     text: "+"
                     width: 36
                     enabled: root.scaleDraft < appSettings.maxScale
-                    onClicked: root.applyScale(root.scaleDraft + 0.1)
+                    onClicked: root.changeScale(root.scaleDraft + 0.1)
                 }
             }
+        }
+
+        Text {
+            width: parent.width
+            visible: root.scaleDirty
+            text: "Масштаб применится после перезапуска приложения (сейчас " +
+                  Math.round(root.appliedScale * 100) + "%)."
+            color: Theme.textFaint
+            font.pixelSize: 12
+            wrapMode: Text.Wrap
         }
 
         Rectangle {
@@ -202,18 +215,11 @@ Dialog {
 
                 FlatButton {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Сохранить"
+                    text: root.scaleDirty ? "Сохранить и перезапустить" : "Сохранить"
                     primary: true
-                    onClicked: {
-                        sync.serverUrl = urlField.text
-                        sync.token = tokenField.text
-                        sync.enabled = root.autoSync && urlField.text.trim().length > 0
-                        root.close()
-                        sync.syncNow()
-                    }
+                    onClicked: root.save(root.scaleDirty)
                 }
             }
         }
     }
-}
 }

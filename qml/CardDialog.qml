@@ -8,18 +8,16 @@ Dialog {
     property string cardId: ""
     property bool isNew: false
 
-    readonly property real uiScale: appSettings.scale > 0 ? appSettings.scale : 1
-
     modal: true
     anchors.centerIn: parent
-    width: Math.min(560 * uiScale, (parent ? parent.width : 800) - 80)
-    height: (body.implicitHeight + 40) * uiScale
+    width: Math.min(560, (parent ? parent.width : 800) - 80)
+    height: body.implicitHeight + 40
     padding: 0
     closePolicy: Popup.CloseOnEscape
 
     background: Rectangle {
         color: Theme.panel
-        radius: 14 * root.uiScale
+        radius: 14
         border.width: 1
         border.color: Theme.panelBorder
     }
@@ -51,15 +49,9 @@ Dialog {
         isNew = false
     }
 
-    Item {
-        width: parent.width / root.uiScale
-        height: parent.height / root.uiScale
-        scale: root.uiScale
-        transformOrigin: Item.TopLeft
-
-        Column {
-            id: body
-            anchors.left: parent.left
+    Column {
+        id: body
+        anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.margins: 20
@@ -157,5 +149,4 @@ Dialog {
             }
         }
     }
-}
 }

@@ -21,6 +21,7 @@
 #include <QUrl>
 #include <qqml.h>
 
+#include <cmath>
 #include <iostream>
 #include <stdexcept>
 
@@ -51,6 +52,16 @@ QString defaultDbPath()
 void applyIdentity()
 {
     QCoreApplication::setApplicationName(QLatin1String(kAppName));
+}
+
+void applyUiScale()
+{
+    const qreal scale = AppSettings::storedScale();
+    if (std::abs(scale - 1.0) < 0.001)
+        return;
+
+    qputenv("QT_SCALE_FACTOR", QByteArray::number(scale));
+    qputenv("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough");
 }
 
 bool isHeadlessInvocation(int argc, char **argv)
@@ -203,10 +214,11 @@ int runHeadless(int argc, char **argv)
 
 int runGui(int argc, char **argv)
 {
+    applyIdentity();
+    applyUiScale();
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QGuiApplication app(argc, argv);
-    applyIdentity();
     const Options options = parseOptions(app);
 
     Board board(options.dbPath);
