@@ -169,22 +169,25 @@ Item {
             blocking: true
 
             onWheel: (event) => {
+                const pixel = event.pixelDelta
                 const angle = event.angleDelta
-                const shift = (event.modifiers & Qt.ShiftModifier) !== 0
-                const horizontal = shift || (Math.abs(angle.x) > Math.abs(angle.y))
-                const delta = horizontal ? (angle.y !== 0 ? angle.y : angle.x) : angle.y
-                const step = 60
+                const hasPixel = !pixel.isNull && (pixel.x !== 0 || pixel.y !== 0)
+                let dx = hasPixel ? pixel.x : angle.x / 120 * 60
+                let dy = hasPixel ? pixel.y : angle.y / 120 * 60
 
-                if (horizontal && view.contentWidth > view.width) {
-                    view.contentX = Math.max(0, Math.min(view.contentWidth - view.width,
-                                                          view.contentX - delta / 120 * step))
-                } else if (!horizontal && view.contentHeight > view.height) {
-                    view.contentY = Math.max(0, Math.min(view.contentHeight - view.height,
-                                                         view.contentY - delta / 120 * step))
-                } else if (view.contentWidth > view.width) {
-                    view.contentX = Math.max(0, Math.min(view.contentWidth - view.width,
-                                                          view.contentX - delta / 120 * step))
+                if ((event.modifiers & Qt.ShiftModifier) !== 0 && dx === 0 && dy !== 0) {
+                    dx = dy
+                    dy = 0
                 }
+
+                const maxX = Math.max(0, view.contentWidth - view.width)
+                const maxY = Math.max(0, view.contentHeight - view.height)
+
+                if (dy !== 0 && maxY > 0)
+                    view.contentY = Math.max(0, Math.min(maxY, view.contentY - dy))
+                else if (dx !== 0 && maxX > 0)
+                    view.contentX = Math.max(0, Math.min(maxX, view.contentX - dx))
+
                 event.accepted = true
             }
         }

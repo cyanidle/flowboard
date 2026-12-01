@@ -5,28 +5,31 @@ import Flowboard 1.0
 Dialog {
     id: root
 
+    property bool autoSync: false
+    property real scaleValue: 1
+    property real scaleDraft: 1
+
+    readonly property real uiScale: appSettings.scale > 0 ? appSettings.scale : 1
+
     modal: true
     anchors.centerIn: parent
-    width: Math.min(520, (parent ? parent.width : 800) - 80)
-    height: body.implicitHeight + 40
+    width: Math.min(520 * uiScale, (parent ? parent.width : 800) - 80)
+    height: (body.implicitHeight + 40) * uiScale
     padding: 0
     closePolicy: Popup.CloseOnEscape
 
     background: Rectangle {
         color: Theme.panel
-        radius: 14
+        radius: 14 * root.uiScale
         border.width: 1
         border.color: Theme.panelBorder
     }
 
-    property bool autoSync: false
-    property real scaleValue: 1
-    property real scaleDraft: 1
-
     signal scaleRequested(real value)
 
     function applyScale(value) {
-        const clamped = Math.max(0.6, Math.min(2.0, Math.round(value * 10) / 10))
+        const clamped = Math.max(appSettings.minScale,
+                                 Math.min(appSettings.maxScale, Math.round(value * 10) / 10))
         scaleDraft = clamped
         scaleRequested(clamped)
     }
@@ -38,8 +41,14 @@ Dialog {
         scaleDraft = scaleValue
     }
 
-    Column {
-        id: body
+    Item {
+        width: parent.width / root.uiScale
+        height: parent.height / root.uiScale
+        scale: root.uiScale
+        transformOrigin: Item.TopLeft
+
+        Column {
+            id: body
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -75,7 +84,7 @@ Dialog {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "−"
                     width: 36
-                    enabled: root.scaleDraft > 0.6
+                    enabled: root.scaleDraft > appSettings.minScale
                     onClicked: root.applyScale(root.scaleDraft - 0.1)
                 }
 
@@ -92,7 +101,7 @@ Dialog {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "+"
                     width: 36
-                    enabled: root.scaleDraft < 2.0
+                    enabled: root.scaleDraft < appSettings.maxScale
                     onClicked: root.applyScale(root.scaleDraft + 0.1)
                 }
             }
@@ -206,4 +215,5 @@ Dialog {
             }
         }
     }
+}
 }

@@ -7,6 +7,8 @@ class AppSettings : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(qreal scale READ scale WRITE setScale NOTIFY scaleChanged)
+    Q_PROPERTY(qreal minScale READ minScale CONSTANT)
+    Q_PROPERTY(qreal maxScale READ maxScale CONSTANT)
 
 public:
     static constexpr qreal kMinScale = 0.6;
@@ -16,6 +18,9 @@ public:
 
     qreal scale() const { return m_scale; }
     void setScale(qreal scale);
+
+    qreal minScale() const { return kMinScale; }
+    qreal maxScale() const { return kMaxScale; }
 
 signals:
     void scaleChanged();
