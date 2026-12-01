@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=flowboard
+GenericName=Task board
+Comment=Плавающая канбан-доска задач
+Comment[en]=Floating kanban board
+Exec=flowboard
+Icon=flowboard
+Terminal=false
+Categories=Office;
+Keywords=kanban;board;tasks;todo;задачи;канбан;доска;
+StartupNotify=true
+StartupWMClass=flowboard

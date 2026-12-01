@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=flowboard sync server
+GenericName=flowboard server
+Comment=Сервер синхронизации flowboard на порту 8770
+Comment[en]=flowboard sync server on port 8770
+Exec=flowboard --serve --port 8770
+Icon=flowboard
+Terminal=true
+Categories=Utility;
+Keywords=flowboard;sync;server;синхронизация;сервер;

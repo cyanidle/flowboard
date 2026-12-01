@@ -22,6 +22,14 @@
   в QML нетривиальна.
 - Предпочитаем `ctest` (см. `tests/`), внешние фреймворки не тянем.
 
+## Упаковка
+
+- Пакет: `(cd build && cpack -G DEB)` → `build/packages/flowboard_<версия>_<arch>.deb`.
+- Менял `packaging/` или install-правила — проверь перед коммитом:
+  `dpkg-deb -c` и `dpkg-deb --info` (состав и зависимости), `desktop-file-validate packaging/*.desktop`,
+  и запуск распакованного бинаря: `dpkg-deb -x <deb> /tmp/root && /tmp/root/usr/bin/flowboard --help`.
+- Версию поднимать в `project(... VERSION ...)` в `CMakeLists.txt`.
+
 ## Границы слоёв
 
 - `src/core` и `src/net` не зависят от QtQuick: их переиспользует Android-клиент и сервер.

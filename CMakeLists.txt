@@ -64,3 +64,48 @@ if(FLOWBOARD_TESTS)
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/sync_roundtrip.py $<TARGET_FILE:flowboard>)
     endif()
 endif()
+
+include(GNUInstallDirs)
+
+install(TARGETS flowboard RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES
+    packaging/flowboard.desktop
+    packaging/flowboard-server.desktop
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications
+)
+install(FILES packaging/flowboard.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
+)
+install(FILES README.md AGENTS.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
+
+set(CPACK_PACKAGE_NAME "flowboard")
+set(CPACK_PACKAGE_VENDOR "flowboard")
+set(CPACK_PACKAGE_CONTACT "Alexej Doronin <lyosha.doronin@gmail.com>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Плавающая канбан-доска задач на Qt Quick")
+set(CPACK_PACKAGE_DESCRIPTION
+    "flowboard — плавающая канбан-доска: плавающие зоны-панели, карточки задач, локальное хранилище SQLite и синхронизация с личным сервером (flowboard --serve)."
+)
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/cyanidle/flowboard")
+set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}/packages")
+set(CPACK_STRIP_FILES ON)
+
+if(UNIX AND NOT APPLE)
+    find_program(DPKG_SHLIBDEPS_EXECUTABLE dpkg-shlibdeps)
+    if(DPKG_SHLIBDEPS_EXECUTABLE)
+        set(CPACK_GENERATOR "DEB")
+        set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+        set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+        set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
+        set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+        set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Alexej Doronin <lyosha.doronin@gmail.com>")
+        set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+        # QML/Qt-плагины shlibdeps не видит: SQL-драйвер и QML-модули перечислены явно
+        set(CPACK_DEBIAN_PACKAGE_DEPENDS
+            "libqt6sql6-sqlite, qml6-module-qtquick, qml6-module-qtquick-controls"
+        )
+    else()
+        set(CPACK_GENERATOR "TGZ")
+    endif()
+endif()
+
+include(CPack)

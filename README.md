@@ -30,6 +30,31 @@ cmake --build build -j
 
 Данные по умолчанию: `~/.local/share/flowboard/flowboard.db` (`--db <path>` меняет).
 
+## Установка из .deb
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+(cd build && cpack -G DEB)
+sudo apt install ./build/packages/flowboard_0.1.0_amd64.deb
+```
+
+Что кладётся в систему:
+
+| путь | что |
+| --- | --- |
+| `/usr/bin/flowboard` | само приложение (GUI по умолчанию, `--serve`/`--sync`/`--dump` — CLI) |
+| `/usr/share/applications/flowboard.desktop` | пункт меню «flowboard» |
+| `/usr/share/applications/flowboard-server.desktop` | запуск локального сервера синка в терминале |
+| `/usr/share/icons/hicolor/scalable/apps/flowboard.svg` | иконка |
+| `/usr/share/doc/flowboard/` | README и AGENTS |
+
+Зависимости: слинкованные библиотеки Qt6 считает `dpkg-shlibdeps` при сборке (имена
+пакетов — из дистрибутива сборки), а QML-модули и SQL-драйвер, которые он не видит,
+перечислены явно в `CMakeLists.txt`. Поэтому .deb рассчитан на тот же или более новый
+Debian/Ubuntu; на системе без `dpkg-shlibdeps` собирается TGZ-архив.
+Удаление: `sudo apt remove flowboard` (доска в `~/.local/share/flowboard` остаётся).
+
 ## Управление
 
 | что | как |
