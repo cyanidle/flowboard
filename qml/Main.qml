@@ -1,0 +1,143 @@
+import QtQuick
+import QtQuick.Controls
+import Flowboard 1.0
+
+ApplicationWindow {
+    id: window
+
+    width: 1280
+    height: 820
+    minimumWidth: 760
+    minimumHeight: 520
+    visible: true
+    title: "flowboard"
+    color: Theme.bg
+
+    property string activeZoneId: ""
+
+    function createCard() {
+        let zoneId = activeZoneId
+        if (!zoneId)
+            zoneId = board.defaultZoneId()
+        if (!zoneId) {
+            zoneId = board.addZone("Входящие")
+            if (!zoneId)
+                return
+        }
+        const cardId = board.addCard(zoneId, "")
+        if (!cardId)
+            return
+        activeZoneId = zoneId
+        boardView.ensureVisible(zoneId)
+        cardDialog.openForCard(cardId, true)
+    }
+
+    function createZone() {
+        const zoneId = board.addZone("Новая зона")
+        if (!zoneId)
+            return
+        activeZoneId = zoneId
+        boardView.refreshBounds()
+        boardView.ensureVisible(zoneId)
+        zoneDialog.openForZone(zoneId, true)
+    }
+
+    Component.onCompleted: {
+        if (!activeZoneId)
+            activeZoneId = board.defaultZoneId()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+N"
+        onActivated: window.createCard()
+    }
+
+    Column {
+        anchors.fill: parent
+
+        TopBar {
+            id: topBar
+            width: parent.width
+            syncStatus: sync.status
+            syncBusy: sync.busy
+
+            onAddCardRequested: window.createCard()
+            onAddZoneRequested: window.createZone()
+            onSyncRequested: sync.syncNow()
+            onSettingsRequested: settingsDialog.open()
+        }
+
+        BoardView {
+            id: boardView
+            width: parent.width
+            height: parent.height - topBar.height
+            activeZoneId: window.activeZoneId
+
+            onActiveZoneChosen: (zoneId) => window.activeZoneId = zoneId
+            onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)
+            onZoneEditRequested: (zoneId) => zoneDialog.openForZone(zoneId, false)
+        }
+    }
+
+    CardDialog {
+        id: cardDialog
+    }
+
+    ZoneDialog {
+        id: zoneDialog
+    }
+
+    SettingsDialog {
+        id: settingsDialog
+    }
+
+    Connections {
+        target: board
+
+        function onChanged() {
+            boardView.refreshBounds()
+        }
+
+        function onErrorOccurred(message) {
+            toast.show(message)
+        }
+    }
+
+    Rectangle {
+        id: toast
+
+        function show(message) {
+            toastText.text = message
+            toast.visible = true
+            hideTimer.restart()
+        }
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24
+        width: Math.min(toastText.implicitWidth + 40, window.width - 80)
+        height: 44
+        radius: 10
+        color: "#3b2028"
+        border.width: 1
+        border.color: Theme.danger
+        visible: false
+        z: 10000
+
+        Text {
+            id: toastText
+            anchors.centerIn: parent
+            width: parent.width - 32
+            horizontalAlignment: Text.AlignHCenter
+            color: Theme.danger
+            font.pixelSize: 13
+            elide: Text.ElideRight
+        }
+
+        Timer {
+            id: hideTimer
+            interval: 4000
+            onTriggered: toast.visible = false
+        }
+    }
+}
