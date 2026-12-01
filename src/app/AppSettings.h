@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QProcessEnvironment>
 #include <QSettings>
 
 class AppSettings : public QObject
@@ -13,8 +14,12 @@ class AppSettings : public QObject
 public:
     static constexpr qreal kMinScale = 0.6;
     static constexpr qreal kMaxScale = 2.0;
+    static constexpr const char *kBaseScaleEnv = "FLOWBOARD_BASE_SCALE";
+    static constexpr const char *kBasePolicyEnv = "FLOWBOARD_BASE_SCALE_POLICY";
 
     static qreal storedScale();
+    static qreal clampScale(qreal scale);
+    static QProcessEnvironment environmentForRestart(const QProcessEnvironment &environment);
 
     explicit AppSettings(QObject *parent = nullptr);
 

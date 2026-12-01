@@ -1,8 +1,10 @@
+#include "app/AppSettings.h"
 #include "core/Board.h"
 #include "core/CardModel.h"
 #include "core/Store.h"
 #include "core/ZoneModel.h"
 
+#include <QProcessEnvironment>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -19,6 +21,8 @@ private slots:
     void moveCardDownWithinZone();
     void snapsZoneGeometryToGrid();
     void addsZoneAtGridPoint();
+    void clampsScale();
+    void restartEnvironmentDropsOwnScale();
     void deleteZoneRemovesItsCards();
 };
 
@@ -185,6 +189,34 @@ void TestStore::addsZoneAtGridPoint()
     const Zone zone = board.store()->zone(zoneId);
     QCOMPARE(zone.x, 720.0);
     QCOMPARE(zone.y, 440.0);
+}
+
+void TestStore::clampsScale()
+{
+    QCOMPARE(AppSettings::clampScale(0.1), AppSettings::kMinScale);
+    QCOMPARE(AppSettings::clampScale(5.0), AppSettings::kMaxScale);
+    QCOMPARE(AppSettings::clampScale(1.5), 1.5);
+}
+
+void TestStore::restartEnvironmentDropsOwnScale()
+{
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("QT_SCALE_FACTOR"), QStringLiteral("1.5"));
+    env.insert(QStringLiteral("QT_SCALE_FACTOR_ROUNDING_POLICY"), QStringLiteral("PassThrough"));
+    env.insert(QStringLiteral("FLOWBOARD_BASE_SCALE"), QString());
+    env.insert(QStringLiteral("FLOWBOARD_BASE_SCALE_POLICY"), QString());
+
+    const QProcessEnvironment child = AppSettings::environmentForRestart(env);
+    QVERIFY(!child.contains(QStringLiteral("QT_SCALE_FACTOR")));
+    QVERIFY(!child.contains(QStringLiteral("QT_SCALE_FACTOR_ROUNDING_POLICY")));
+    QVERIFY(!child.contains(QStringLiteral("FLOWBOARD_BASE_SCALE")));
+
+    QProcessEnvironment session = QProcessEnvironment::systemEnvironment();
+    session.insert(QStringLiteral("QT_SCALE_FACTOR"), QStringLiteral("2"));
+    session.insert(QStringLiteral("FLOWBOARD_BASE_SCALE"), QStringLiteral("1.25"));
+
+    const QProcessEnvironment restored = AppSettings::environmentForRestart(session);
+    QCOMPARE(restored.value(QStringLiteral("QT_SCALE_FACTOR")), QStringLiteral("1.25"));
 }
 
 void TestStore::deleteZoneRemovesItsCards()

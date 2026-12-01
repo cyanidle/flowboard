@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(flowboard VERSION 0.7.0 LANGUAGES CXX)
+project(flowboard VERSION 0.7.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -56,7 +56,7 @@ option(FLOWBOARD_TESTS "Build flowboard tests" ON)
 if(FLOWBOARD_TESTS)
     find_package(Qt6 QUIET COMPONENTS Test)
     if(Qt6Test_FOUND)
-        add_executable(tst_store tests/tst_store.cpp)
+        add_executable(tst_store tests/tst_store.cpp src/app/AppSettings.cpp)
         target_link_libraries(tst_store PRIVATE flowcore Qt6::Test)
         add_test(NAME tst_store COMMAND tst_store)
 

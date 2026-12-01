@@ -56,6 +56,9 @@ void applyIdentity()
 
 void applyUiScale()
 {
+    qputenv(AppSettings::kBaseScaleEnv, qgetenv("QT_SCALE_FACTOR"));
+    qputenv(AppSettings::kBasePolicyEnv, qgetenv("QT_SCALE_FACTOR_ROUNDING_POLICY"));
+
     const qreal scale = AppSettings::storedScale();
     if (std::abs(scale - 1.0) < 0.001)
         return;
