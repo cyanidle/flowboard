@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Flowboard 1.0
 
 Item {
@@ -90,45 +91,25 @@ Item {
         id: view
         anchors.fill: parent
         clip: true
-        interactive: false
+        interactive: true
         boundsBehavior: Flickable.StopAtBounds
-        contentWidth: Math.max(width, root.contentRight + 240)
-        contentHeight: Math.max(height, root.contentBottom + 240)
+        contentWidth: Math.max(width, root.contentRight + board.gridStep * 2)
+        contentHeight: Math.max(height, root.contentBottom + board.gridStep * 2)
+
+        ScrollBar.vertical: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            width: 10
+        }
+
+        ScrollBar.horizontal: ScrollBar {
+            policy: ScrollBar.AsNeeded
+            height: 10
+        }
 
         Item {
             id: stageItem
             width: view.contentWidth
             height: view.contentHeight
-
-            MouseArea {
-                id: panArea
-                anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-
-                property real lastX: 0
-                property real lastY: 0
-                property bool panning: false
-
-                onPressed: (mouse) => {
-                    const point = mapToItem(null, mouse.x, mouse.y)
-                    lastX = point.x
-                    lastY = point.y
-                    panning = true
-                }
-
-                onPositionChanged: (mouse) => {
-                    if (!panning)
-                        return
-                    const point = mapToItem(null, mouse.x, mouse.y)
-                    view.contentX -= point.x - lastX
-                    view.contentY -= point.y - lastY
-                    lastX = point.x
-                    lastY = point.y
-                }
-
-                onReleased: panning = false
-                onCanceled: panning = false
-            }
 
             Repeater {
                 id: zonesRepeater

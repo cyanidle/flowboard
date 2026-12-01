@@ -17,6 +17,7 @@ private slots:
     void tombstonesAreInvisibleButSynced();
     void moveCardReordersTargetZone();
     void moveCardDownWithinZone();
+    void snapsZoneGeometryToGrid();
     void deleteZoneRemovesItsCards();
 };
 
@@ -155,6 +156,21 @@ void TestStore::moveCardDownWithinZone()
             order.append(c.id);
     }
     QCOMPARE(order, (QVector<QString>{second, first, third}));
+}
+
+void TestStore::snapsZoneGeometryToGrid()
+{
+    QTemporaryDir dir;
+    Board board(boardPath(dir), false);
+
+    const QString zoneId = board.addZone(QStringLiteral("A"));
+    QVERIFY(board.setZoneGeometry(zoneId, 113, 47, 313, 407));
+
+    const Zone zone = board.store()->zone(zoneId);
+    QCOMPARE(zone.x, 120.0);
+    QCOMPARE(zone.y, 40.0);
+    QCOMPARE(zone.w, 320.0);
+    QCOMPARE(zone.h, 400.0);
 }
 
 void TestStore::deleteZoneRemovesItsCards()

@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QHash>
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 namespace {
@@ -28,10 +29,15 @@ QStringList kPalette = {
 
 constexpr double kMinZoneWidth = 240.0;
 constexpr double kMinZoneHeight = 180.0;
-constexpr double kDefaultZoneWidth = 290.0;
+constexpr double kDefaultZoneWidth = 280.0;
 constexpr double kDefaultZoneHeight = 460.0;
-constexpr double kZoneGap = 16.0;
-constexpr double kBoardMargin = 24.0;
+constexpr double kZoneGap = 20.0;
+constexpr double kBoardMargin = 20.0;
+
+double snapToGrid(double value)
+{
+    return std::round(value / Board::kGridStep) * Board::kGridStep;
+}
 
 } // namespace
 
@@ -264,8 +270,8 @@ QString Board::addZone(const QString &title)
         Zone zone;
         zone.id = newId();
         zone.title = title;
-        zone.x = zones.isEmpty() ? kBoardMargin : maxRight + kZoneGap;
-        zone.y = zones.isEmpty() ? kBoardMargin : zones.first().y;
+        zone.x = zones.isEmpty() ? kBoardMargin : snapToGrid(maxRight + kZoneGap);
+        zone.y = zones.isEmpty() ? kBoardMargin : snapToGrid(zones.first().y);
         zone.w = kDefaultZoneWidth;
         zone.h = kDefaultZoneHeight;
         zone.color = kPalette.at(zones.size() % kPalette.size());
@@ -309,10 +315,10 @@ bool Board::setZoneGeometry(const QString &zoneId, double x, double y, double w,
 {
     try {
         Zone zone = m_store.zone(zoneId);
-        const double nx = std::max(0.0, x);
-        const double ny = std::max(0.0, y);
-        const double nw = std::max(kMinZoneWidth, w);
-        const double nh = std::max(kMinZoneHeight, h);
+        const double nx = std::max(0.0, snapToGrid(x));
+        const double ny = std::max(0.0, snapToGrid(y));
+        const double nw = std::max(kMinZoneWidth, snapToGrid(w));
+        const double nh = std::max(kMinZoneHeight, snapToGrid(h));
         if (zone.x == nx && zone.y == ny && zone.w == nw && zone.h == nh)
             return true;
         zone.x = nx;

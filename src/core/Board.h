@@ -12,12 +12,16 @@ class Board : public QObject
     Q_OBJECT
     Q_PROPERTY(ZoneModel *zones READ zones CONSTANT)
     Q_PROPERTY(CardModel *cards READ cards CONSTANT)
+    Q_PROPERTY(int gridStep READ gridStep CONSTANT)
 
 public:
+    static constexpr int kGridStep = 20;
+
     explicit Board(QString dbPath, bool seedDefaults = true, QObject *parent = nullptr);
 
     ZoneModel *zones() const { return m_zones; }
     CardModel *cards() const { return m_cards; }
+    int gridStep() const { return kGridStep; }
 
     Store *store() { return &m_store; }
 

@@ -4,11 +4,15 @@ import Flowboard 1.0
 Item {
     id: root
 
+    readonly property int grid: board.gridStep
+    readonly property real minZoneWidth: 240
+    readonly property real minZoneHeight: 180
+
     property string zoneId: ""
     property string zoneTitle: ""
-    property real zoneX: 32
-    property real zoneY: 32
-    property real zoneW: 300
+    property real zoneX: 20
+    property real zoneY: 20
+    property real zoneW: 280
     property real zoneH: 460
     property string accent: "#4c8dff"
     readonly property color accentColor: accent
@@ -25,6 +29,8 @@ Item {
     property real dragDH: 0
     property bool dragging: false
     property bool resizing: false
+    property real dragAnchorX: 0
+    property real dragAnchorY: 0
 
     signal cardActivated(string cardId)
     signal cardDragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
@@ -33,10 +39,10 @@ Item {
     signal editRequested(string zoneId)
     signal activated(string zoneId)
 
-    x: Math.max(0, zoneX + dragDX)
-    y: Math.max(0, zoneY + dragDY)
-    width: Math.max(240, zoneW + dragDW)
-    height: Math.max(180, zoneH + dragDH)
+    x: Math.max(0, Math.round((zoneX + dragDX) / grid) * grid)
+    y: Math.max(0, Math.round((zoneY + dragDY) / grid) * grid)
+    width: Math.max(minZoneWidth, Math.round((zoneW + dragDW) / grid) * grid)
+    height: Math.max(minZoneHeight, Math.round((zoneH + dragDH) / grid) * grid)
     z: zOrder + (dragging ? 2000 : 0)
 
     function containsBoardPoint(boardX, boardY) {
@@ -56,6 +62,26 @@ Item {
         return items.length
     }
 
+    function beginDrag(area, mouse) {
+        root.activated(root.zoneId)
+        const point = area.mapToItem(root.stage, mouse.x, mouse.y)
+        dragAnchorX = point.x
+        dragAnchorY = point.y
+    }
+
+    function continueDrag(area, mouse) {
+        if (!area.pressed)
+            return
+        const point = area.mapToItem(root.stage, mouse.x, mouse.y)
+        if (!dragging && Math.abs(point.x - dragAnchorX) + Math.abs(point.y - dragAnchorY) < 4)
+            return
+        dragging = true
+        dragDX += point.x - dragAnchorX
+        dragDY += point.y - dragAnchorY
+        dragAnchorX = point.x
+        dragAnchorY = point.y
+    }
+
     function commitGeometry() {
         if (!dragging && !resizing)
             return
@@ -65,6 +91,11 @@ Item {
         Qt.callLater(function() {
             board.setZoneGeometry(geometry.id, geometry.x, geometry.y, geometry.w, geometry.h)
         })
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: (eventPoint, button) => root.editRequested(root.zoneId)
     }
 
     Rectangle {
@@ -120,31 +151,10 @@ Item {
         MouseArea {
             id: headerArea
             anchors.fill: parent
-            cursorShape: Qt.OpenHandCursor
+            cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
-            property real lastX: 0
-            property real lastY: 0
-
-            onPressed: (mouse) => {
-                root.activated(root.zoneId)
-                const point = mapToItem(root.stage, mouse.x, mouse.y)
-                lastX = point.x
-                lastY = point.y
-            }
-
-            onPositionChanged: (mouse) => {
-                if (!pressed)
-                    return
-                const point = mapToItem(root.stage, mouse.x, mouse.y)
-                if (!root.dragging && Math.abs(point.x - lastX) + Math.abs(point.y - lastY) < 4)
-                    return
-                root.dragging = true
-                root.dragDX += point.x - lastX
-                root.dragDY += point.y - lastY
-                lastX = point.x
-                lastY = point.y
-            }
-
+            onPressed: (mouse) => root.beginDrag(headerArea, mouse)
+            onPositionChanged: (mouse) => root.continueDrag(headerArea, mouse)
             onReleased: root.commitGeometry()
             onCanceled: root.dragging = false
             onDoubleClicked: (mouse) => root.editRequested(root.zoneId)
@@ -162,7 +172,19 @@ Item {
         interactive: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
-        contentHeight: cardsColumn.height
+        contentHeight: Math.max(height, cardsColumn.height)
+
+        MouseArea {
+            id: bodyArea
+            anchors.fill: parent
+            enabled: cardsFlick.contentHeight <= cardsFlick.height + 1
+            cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+
+            onPressed: (mouse) => root.beginDrag(bodyArea, mouse)
+            onPositionChanged: (mouse) => root.continueDrag(bodyArea, mouse)
+            onReleased: root.commitGeometry()
+            onCanceled: root.dragging = false
+        }
 
         Column {
             id: cardsColumn

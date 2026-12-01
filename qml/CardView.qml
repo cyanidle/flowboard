@@ -57,20 +57,23 @@ Rectangle {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
         property real pressX: 0
         property real pressY: 0
         property bool moved: false
 
         onPressed: (mouse) => {
+            if (mouse.button !== Qt.LeftButton)
+                return
             pressX = mouse.x
             pressY = mouse.y
             moved = false
         }
 
         onPositionChanged: (mouse) => {
-            if (!pressed)
+            if (!pressed || mouse.button !== Qt.LeftButton)
                 return
             if (!moved && Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) < 8)
                 return
@@ -85,6 +88,8 @@ Rectangle {
         }
 
         onReleased: (mouse) => {
+            if (mouse.button !== Qt.LeftButton)
+                return
             if (!root.dragging) {
                 root.activated(root.cardId)
                 return

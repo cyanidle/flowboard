@@ -63,7 +63,6 @@ ApplicationWindow {
 
             onAddCardRequested: window.createCard()
             onAddZoneRequested: window.createZone()
-            onSyncRequested: sync.syncNow()
             onSettingsRequested: settingsDialog.open()
         }
 

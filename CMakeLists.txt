@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(flowboard VERSION 0.1.0 LANGUAGES CXX)
+project(flowboard VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -77,6 +77,7 @@ install(FILES packaging/flowboard.svg
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
 )
 install(FILES README.md AGENTS.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR} RENAME copyright)
 
 set(CPACK_PACKAGE_NAME "flowboard")
 set(CPACK_PACKAGE_VENDOR "flowboard")

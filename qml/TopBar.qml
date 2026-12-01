@@ -10,7 +10,6 @@ Rectangle {
 
     signal addCardRequested()
     signal addZoneRequested()
-    signal syncRequested()
     signal settingsRequested()
 
     color: Theme.surface
@@ -100,13 +99,6 @@ Rectangle {
             font.pixelSize: 12
             width: Math.min(implicitWidth, 260)
             elide: Text.ElideRight
-        }
-
-        FlatButton {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Синхр."
-            enabled: !root.syncBusy
-            onClicked: root.syncRequested()
         }
 
         FlatButton {
