@@ -17,8 +17,7 @@ ApplicationWindow {
 
     property string activeZoneId: ""
 
-    function createCard() {
-        let zoneId = activeZoneId
+    function createCardInZone(zoneId) {
         if (!zoneId)
             zoneId = board.defaultZoneId()
         if (!zoneId) {
@@ -32,6 +31,10 @@ ApplicationWindow {
         activeZoneId = zoneId
         boardView.ensureVisible(zoneId)
         cardDialog.openForCard(cardId, true)
+    }
+
+    function createCard() {
+        createCardInZone(activeZoneId)
     }
 
     function createZone() {
@@ -78,6 +81,7 @@ ApplicationWindow {
 
             onActiveZoneChosen: (zoneId) => window.activeZoneId = zoneId
             onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)
+            onCardAddRequested: (zoneId) => window.createCardInZone(zoneId)
             onZoneEditRequested: (zoneId) => zoneDialog.openForZone(zoneId, false)
         }
     }

@@ -35,6 +35,7 @@ Item {
     property real dragAnchorY: 0
 
     signal cardActivated(string cardId)
+    signal cardAddRequested(string zoneId)
     signal cardDragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
     signal cardDragMoved(real boardX, real boardY)
     signal cardDragFinished(string cardId, real boardX, real boardY)
@@ -143,8 +144,8 @@ Item {
 
         Text {
             id: countLabel
-            anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.right: addCardButton.left
+            anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             text: root.cardCount
             color: Theme.textFaint
@@ -161,6 +162,33 @@ Item {
             onReleased: root.commitGeometry()
             onCanceled: root.dragging = false
             onDoubleClicked: (mouse) => root.editRequested(root.zoneId)
+        }
+
+        Rectangle {
+            id: addCardButton
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 24
+            radius: 6
+            color: addCardArea.containsMouse ? Theme.cardHover : "transparent"
+
+            Text {
+                anchors.centerIn: parent
+                text: "+"
+                color: addCardArea.containsMouse ? Theme.text : Theme.textDim
+                font.pixelSize: 17
+                font.bold: true
+            }
+
+            MouseArea {
+                id: addCardArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.cardAddRequested(root.zoneId)
+            }
         }
     }
 
@@ -187,6 +215,7 @@ Item {
             onPositionChanged: (mouse) => root.continueDrag(bodyArea, mouse)
             onReleased: root.commitGeometry()
             onCanceled: root.dragging = false
+            onDoubleClicked: (mouse) => root.cardAddRequested(root.zoneId)
         }
 
         Column {

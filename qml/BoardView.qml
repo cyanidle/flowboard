@@ -15,6 +15,7 @@ Item {
 
     signal activeZoneChosen(string zoneId)
     signal cardActivated(string cardId)
+    signal cardAddRequested(string zoneId)
     signal zoneEditRequested(string zoneId)
 
     function refreshBounds() {
@@ -162,6 +163,10 @@ Item {
                     onCardActivated: (cardId) => {
                         root.topZoneId = model.zoneId
                         root.cardActivated(cardId)
+                    }
+                    onCardAddRequested: (zoneId) => {
+                        root.topZoneId = zoneId
+                        root.cardAddRequested(zoneId)
                     }
                     onCardDragStarted: (cardId, boardX, boardY, itemW, itemH) => {
                         root.topZoneId = model.zoneId
