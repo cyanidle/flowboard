@@ -6,8 +6,6 @@ Item {
     id: root
 
     readonly property int grid: board.gridStep
-    readonly property real minZoneWidth: 240
-    readonly property real minZoneHeight: 180
 
     property string zoneId: ""
     property string zoneTitle: ""
@@ -43,11 +41,12 @@ Item {
     signal cardDragCanceled()
     signal editRequested(string zoneId)
     signal activated(string zoneId)
+    signal zoneBoundsChanged(real right, real bottom)
 
     x: Math.max(0, Math.round((zoneX + dragDX) / grid) * grid)
     y: Math.max(0, Math.round((zoneY + dragDY) / grid) * grid)
-    width: Math.max(minZoneWidth, Math.round((zoneW + dragDW) / grid) * grid)
-    height: Math.max(minZoneHeight, Math.round((zoneH + dragDH) / grid) * grid)
+    width: Math.max(grid, Math.round((zoneW + dragDW) / grid) * grid)
+    height: Math.max(grid, Math.round((zoneH + dragDH) / grid) * grid)
     z: (zoneId === topZoneId ? 1e6 : 0) + zOrder + (dragging ? 2e6 : 0)
 
     function containsBoardPoint(boardX, boardY) {
@@ -85,6 +84,7 @@ Item {
         dragDY += point.y - dragAnchorY
         dragAnchorX = point.x
         dragAnchorY = point.y
+        zoneBoundsChanged(root.x + root.width, root.y + root.height)
     }
 
     function commitGeometry() {
@@ -117,7 +117,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: 46
+        height: Math.min(46, root.height)
 
         Rectangle {
             id: accentDot
@@ -293,6 +293,7 @@ Item {
                 root.dragDH += point.y - lastY
                 lastX = point.x
                 lastY = point.y
+                root.zoneBoundsChanged(root.x + root.width, root.y + root.height)
             }
 
             onReleased: root.commitGeometry()

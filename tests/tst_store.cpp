@@ -18,6 +18,7 @@ private slots:
     void moveCardReordersTargetZone();
     void moveCardDownWithinZone();
     void snapsZoneGeometryToGrid();
+    void addsZoneAtGridPoint();
     void deleteZoneRemovesItsCards();
 };
 
@@ -171,6 +172,19 @@ void TestStore::snapsZoneGeometryToGrid()
     QCOMPARE(zone.y, 40.0);
     QCOMPARE(zone.w, 320.0);
     QCOMPARE(zone.h, 400.0);
+}
+
+void TestStore::addsZoneAtGridPoint()
+{
+    QTemporaryDir dir;
+    Board board(boardPath(dir), false);
+
+    const QString zoneId = board.addZoneAt(QStringLiteral("Из меню"), 713, 447);
+    QVERIFY(!zoneId.isEmpty());
+
+    const Zone zone = board.store()->zone(zoneId);
+    QCOMPARE(zone.x, 720.0);
+    QCOMPARE(zone.y, 440.0);
 }
 
 void TestStore::deleteZoneRemovesItsCards()

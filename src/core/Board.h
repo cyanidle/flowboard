@@ -34,6 +34,7 @@ public:
     Q_INVOKABLE QVariantMap cardData(const QString &cardId) const;
 
     Q_INVOKABLE QString addZone(const QString &title);
+    Q_INVOKABLE QString addZoneAt(const QString &title, double x, double y);
     Q_INVOKABLE bool updateZone(const QString &zoneId, const QString &title, const QString &color);
     Q_INVOKABLE bool setZoneGeometry(const QString &zoneId, double x, double y, double w, double h);
     Q_INVOKABLE bool deleteZone(const QString &zoneId);

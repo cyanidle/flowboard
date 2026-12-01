@@ -27,8 +27,6 @@ QStringList kPalette = {
     QStringLiteral("#4ec9d9"),
 };
 
-constexpr double kMinZoneWidth = 240.0;
-constexpr double kMinZoneHeight = 180.0;
 constexpr double kDefaultZoneWidth = 280.0;
 constexpr double kDefaultZoneHeight = 460.0;
 constexpr double kZoneGap = 20.0;
@@ -267,11 +265,25 @@ QString Board::addZone(const QString &title)
         for (const Zone &z : zones)
             maxRight = std::max(maxRight, z.x + z.w);
 
+        const double x = zones.isEmpty() ? kBoardMargin : maxRight + kZoneGap;
+        const double y = zones.isEmpty() ? kBoardMargin : zones.first().y;
+        return addZoneAt(title, x, y);
+    } catch (const std::exception &e) {
+        emit errorOccurred(QString::fromUtf8(e.what()));
+        return {};
+    }
+}
+
+QString Board::addZoneAt(const QString &title, double x, double y)
+{
+    try {
+        const QVector<Zone> zones = m_store.zones();
+
         Zone zone;
         zone.id = newId();
         zone.title = title;
-        zone.x = zones.isEmpty() ? kBoardMargin : snapToGrid(maxRight + kZoneGap);
-        zone.y = zones.isEmpty() ? kBoardMargin : snapToGrid(zones.first().y);
+        zone.x = std::max(0.0, snapToGrid(x));
+        zone.y = std::max(0.0, snapToGrid(y));
         zone.w = kDefaultZoneWidth;
         zone.h = kDefaultZoneHeight;
         zone.color = kPalette.at(zones.size() % kPalette.size());
@@ -317,8 +329,8 @@ bool Board::setZoneGeometry(const QString &zoneId, double x, double y, double w,
         Zone zone = m_store.zone(zoneId);
         const double nx = std::max(0.0, snapToGrid(x));
         const double ny = std::max(0.0, snapToGrid(y));
-        const double nw = std::max(kMinZoneWidth, snapToGrid(w));
-        const double nh = std::max(kMinZoneHeight, snapToGrid(h));
+        const double nw = std::max<double>(Board::kGridStep, snapToGrid(w));
+        const double nh = std::max<double>(Board::kGridStep, snapToGrid(h));
         if (zone.x == nx && zone.y == ny && zone.w == nw && zone.h == nh)
             return true;
         zone.x = nx;

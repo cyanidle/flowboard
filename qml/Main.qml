@@ -37,8 +37,8 @@ ApplicationWindow {
         createCardInZone(activeZoneId)
     }
 
-    function createZone() {
-        const zoneId = board.addZone("Новая зона")
+    function createZoneAt(x, y) {
+        const zoneId = board.addZoneAt("Новая зона", x, y)
         if (!zoneId)
             return
         activeZoneId = zoneId
@@ -67,8 +67,6 @@ ApplicationWindow {
             syncBusy: sync.busy
             syncEnabled: sync.enabled
 
-            onAddCardRequested: window.createCard()
-            onAddZoneRequested: window.createZone()
             onSettingsRequested: settingsDialog.open()
         }
 
@@ -83,6 +81,7 @@ ApplicationWindow {
             onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)
             onCardAddRequested: (zoneId) => window.createCardInZone(zoneId)
             onZoneEditRequested: (zoneId) => zoneDialog.openForZone(zoneId, false)
+            onZoneAddRequested: (x, y) => window.createZoneAt(x, y)
         }
     }
 

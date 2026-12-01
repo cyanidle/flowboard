@@ -12,11 +12,14 @@ Item {
     property alias stage: stageItem
     property real contentRight: 0
     property real contentBottom: 0
+    property real dragRight: 0
+    property real dragBottom: 0
 
     signal activeZoneChosen(string zoneId)
     signal cardActivated(string cardId)
     signal cardAddRequested(string zoneId)
     signal zoneEditRequested(string zoneId)
+    signal zoneAddRequested(real boardX, real boardY)
 
     function refreshBounds() {
         let right = 0
@@ -28,6 +31,21 @@ Item {
         }
         contentRight = right
         contentBottom = bottom
+        dragRight = right
+        dragBottom = bottom
+    }
+
+    function openFieldMenu(stageX, stageY) {
+        const point = root.mapFromItem(stageItem, stageX, stageY)
+        boardMenu.boardX = stageX
+        boardMenu.boardY = stageY
+        boardMenu.x = point.x
+        boardMenu.y = point.y
+        boardMenu.open()
+        if (boardMenu.x + boardMenu.width > root.width)
+            boardMenu.x = Math.max(0, root.width - boardMenu.width - 8)
+        if (boardMenu.y + boardMenu.height > root.height)
+            boardMenu.y = Math.max(0, root.height - boardMenu.height - 8)
     }
 
     function zoneAt(boardX, boardY) {
@@ -113,23 +131,46 @@ Item {
         clip: true
         interactive: true
         boundsBehavior: Flickable.StopAtBounds
-        contentWidth: Math.max(width, root.contentRight + board.gridStep * 2)
-        contentHeight: Math.max(height, root.contentBottom + board.gridStep * 2)
+        contentWidth: Math.max(width, Math.max(root.contentRight, root.dragRight) + board.gridStep * 2)
+        contentHeight: Math.max(height, Math.max(root.contentBottom, root.dragBottom) + board.gridStep * 2)
 
         ScrollBar.vertical: ScrollBar {
-            policy: ScrollBar.AsNeeded
+            id: vbar
+            policy: view.contentHeight > view.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             width: 10
+            padding: 2
+            contentItem: Rectangle {
+                implicitWidth: 6
+                implicitHeight: 6
+                radius: 3
+                color: vbar.pressed ? Theme.accent : "#4a525f"
+            }
+            background: Rectangle { color: "transparent" }
         }
 
         ScrollBar.horizontal: ScrollBar {
-            policy: ScrollBar.AsNeeded
+            id: hbar
+            policy: view.contentWidth > view.width ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             height: 10
+            padding: 2
+            contentItem: Rectangle {
+                implicitWidth: 6
+                implicitHeight: 6
+                radius: 3
+                color: hbar.pressed ? Theme.accent : "#4a525f"
+            }
+            background: Rectangle { color: "transparent" }
         }
 
         Item {
             id: stageItem
             width: view.contentWidth
             height: view.contentHeight
+
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: (eventPoint, button) => root.openFieldMenu(eventPoint.position.x, eventPoint.position.y)
+            }
 
             Repeater {
                 id: zonesRepeater
@@ -175,6 +216,10 @@ Item {
                     onCardDragMoved: (boardX, boardY) => root.moveCardGhost(boardX, boardY)
                     onCardDragFinished: (cardId, boardX, boardY) => root.endCardDrag(cardId, boardX, boardY)
                     onCardDragCanceled: root.cancelCardDrag()
+                    onZoneBoundsChanged: (right, bottom) => {
+                        root.dragRight = Math.max(root.dragRight, right)
+                        root.dragBottom = Math.max(root.dragBottom, bottom)
+                    }
                 }
             }
 
@@ -205,6 +250,31 @@ Item {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                 }
+            }
+        }
+    }
+
+    Popup {
+        id: boardMenu
+        parent: root
+        padding: 8
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        property real boardX: 0
+        property real boardY: 0
+
+        background: Rectangle {
+            color: Theme.panel
+            radius: 10
+            border.width: 1
+            border.color: Theme.panelBorder
+        }
+
+        contentItem: FlatButton {
+            text: "Новая зона"
+            onClicked: {
+                boardMenu.close()
+                root.zoneAddRequested(boardMenu.boardX, boardMenu.boardY)
             }
         }
     }

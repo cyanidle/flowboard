@@ -9,8 +9,6 @@ Rectangle {
     property bool syncBusy: false
     property bool syncEnabled: false
 
-    signal addCardRequested()
-    signal addZoneRequested()
     signal settingsRequested()
 
     color: Theme.surface
@@ -25,49 +23,8 @@ Rectangle {
         color: Theme.panelBorder
     }
 
-    Rectangle {
-        id: plusButton
-        anchors.left: parent.left
-        anchors.leftMargin: 16
-        anchors.verticalCenter: parent.verticalCenter
-        width: 36
-        height: 36
-        radius: 10
-        color: plusArea.containsMouse ? Theme.accent : Theme.panel
-        border.width: 1
-        border.color: plusArea.containsMouse ? Theme.accent : Theme.panelBorder
-
-        Text {
-            anchors.centerIn: parent
-            text: "+"
-            color: plusArea.containsMouse ? "#ffffff" : Theme.text
-            font.pixelSize: 22
-            font.bold: true
-        }
-
-        MouseArea {
-            id: plusArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.addCardRequested()
-        }
-
-        ToolTip.visible: plusArea.containsMouse
-        ToolTip.text: "Новая карточка (Ctrl+N)"
-    }
-
-    FlatButton {
-        id: addZoneButton
-        anchors.left: plusButton.right
-        anchors.leftMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        text: "+ зона"
-        onClicked: root.addZoneRequested()
-    }
-
     Text {
-        anchors.left: addZoneButton.right
+        anchors.left: parent.left
         anchors.leftMargin: 18
         anchors.verticalCenter: parent.verticalCenter
         text: "flowboard"
