@@ -134,7 +134,9 @@ CLI-режимы заодно дают headless-работу с доской:
 cd build && ctest --output-on-failure
 ```
 
-- `tst_store` — хранилище, LWW, tombstone, перестановка карточек, удаление зоны.
+- `tst_store` — хранилище, LWW, tombstone, перестановка карточек, удаление зоны, снап к сетке.
+- `tst_carddrag` — Qt Quick Test на `CardView`: протяжка начинает драг и не открывает
+  редактор, клик без движения — открывает (ловит регрессию `mouse.button` vs `mouse.buttons`).
 - `sync_roundtrip.py` — поднимает сервер, гоняет pull/push и проверяет LWW.
 
 ## Дальше

@@ -38,6 +38,7 @@ Item {
     signal cardDragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
     signal cardDragMoved(real boardX, real boardY)
     signal cardDragFinished(string cardId, real boardX, real boardY)
+    signal cardDragCanceled()
     signal editRequested(string zoneId)
     signal activated(string zoneId)
 
@@ -45,7 +46,7 @@ Item {
     y: Math.max(0, Math.round((zoneY + dragDY) / grid) * grid)
     width: Math.max(minZoneWidth, Math.round((zoneW + dragDW) / grid) * grid)
     height: Math.max(minZoneHeight, Math.round((zoneH + dragDH) / grid) * grid)
-    z: (zoneId === topZoneId ? 1000 : 0) + zOrder + (dragging ? 2000 : 0)
+    z: (zoneId === topZoneId ? 1e6 : 0) + zOrder + (dragging ? 2e6 : 0)
 
     function containsBoardPoint(boardX, boardY) {
         return boardX >= x && boardX <= x + width && boardY >= y && boardY <= y + height
@@ -209,6 +210,7 @@ Item {
                     onDragStarted: (cardId, boardX, boardY, itemW, itemH) => root.cardDragStarted(cardId, boardX, boardY, itemW, itemH)
                     onDragMoved: (boardX, boardY) => root.cardDragMoved(boardX, boardY)
                     onDragFinished: (cardId, boardX, boardY) => root.cardDragFinished(cardId, boardX, boardY)
+                    onDragCanceled: root.cardDragCanceled()
                 }
             }
         }

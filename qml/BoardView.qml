@@ -90,6 +90,11 @@ Item {
         })
     }
 
+    function cancelCardDrag() {
+        ghost.visible = false
+        hoverZoneId = ""
+    }
+
     Component.onCompleted: {
         refreshBounds()
         if (board.zones.count > 0)
@@ -164,6 +169,7 @@ Item {
                     }
                     onCardDragMoved: (boardX, boardY) => root.moveCardGhost(boardX, boardY)
                     onCardDragFinished: (cardId, boardX, boardY) => root.endCardDrag(cardId, boardX, boardY)
+                    onCardDragCanceled: root.cancelCardDrag()
                 }
             }
 

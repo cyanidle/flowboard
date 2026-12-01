@@ -15,6 +15,7 @@ Rectangle {
     signal dragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
     signal dragMoved(real boardX, real boardY)
     signal dragFinished(string cardId, real boardX, real boardY)
+    signal dragCanceled()
 
     implicitHeight: content.implicitHeight + 22 * uiScale
     height: implicitHeight
@@ -100,6 +101,11 @@ Rectangle {
             root.dragFinished(root.cardId, point.x, point.y)
         }
 
-        onCanceled: root.dragging = false
+        onCanceled: {
+            if (root.dragging) {
+                root.dragging = false
+                root.dragCanceled()
+            }
+        }
     }
 }

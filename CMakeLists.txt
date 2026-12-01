@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(flowboard VERSION 0.3.0 LANGUAGES CXX)
+project(flowboard VERSION 0.3.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -56,6 +56,17 @@ if(FLOWBOARD_TESTS)
         add_executable(tst_store tests/tst_store.cpp)
         target_link_libraries(tst_store PRIVATE flowcore Qt6::Test)
         add_test(NAME tst_store COMMAND tst_store)
+
+        add_executable(tst_carddrag tests/tst_carddrag.cpp)
+        target_link_libraries(tst_carddrag PRIVATE Qt6::Quick Qt6::Test)
+        qt_add_resources(tst_carddrag "carddrag_qml"
+            PREFIX "/"
+            BASE qml
+            FILES qml/CardView.qml qml/Theme.qml
+        )
+        add_test(NAME tst_carddrag COMMAND tst_carddrag)
+        set_tests_properties(tst_carddrag PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     endif()
 
     find_package(Python3 QUIET COMPONENTS Interpreter)
