@@ -7,6 +7,7 @@ Rectangle {
 
     property string syncStatus: ""
     property bool syncBusy: false
+    property bool syncEnabled: false
 
     signal addCardRequested()
     signal addZoneRequested()
@@ -83,6 +84,7 @@ Rectangle {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.syncEnabled
             width: 8
             height: 8
             radius: 4
@@ -94,6 +96,7 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.syncEnabled
             text: root.syncBusy ? "синхронизация…" : root.syncStatus
             color: Theme.textDim
             font.pixelSize: 12

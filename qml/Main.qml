@@ -13,6 +13,8 @@ ApplicationWindow {
     title: "flowboard"
     color: Theme.bg
 
+    readonly property real uiScale: Math.max(0.75, Math.min(1.6, Math.min(width / 1280, height / 820)))
+
     property string activeZoneId: ""
 
     function createCard() {
@@ -60,6 +62,7 @@ ApplicationWindow {
             width: parent.width
             syncStatus: sync.status
             syncBusy: sync.busy
+            syncEnabled: sync.enabled
 
             onAddCardRequested: window.createCard()
             onAddZoneRequested: window.createZone()
@@ -71,6 +74,7 @@ ApplicationWindow {
             width: parent.width
             height: parent.height - topBar.height
             activeZoneId: window.activeZoneId
+            uiScale: window.uiScale
 
             onActiveZoneChosen: (zoneId) => window.activeZoneId = zoneId
             onCardActivated: (cardId) => cardDialog.openForCard(cardId, false)

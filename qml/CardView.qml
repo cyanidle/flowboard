@@ -9,15 +9,16 @@ Rectangle {
     property string notes: ""
     property Item stage: null
     property bool dragging: false
+    property real uiScale: 1
 
     signal activated(string cardId)
     signal dragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
     signal dragMoved(real boardX, real boardY)
     signal dragFinished(string cardId, real boardX, real boardY)
 
-    implicitHeight: content.implicitHeight + 22
+    implicitHeight: content.implicitHeight + 22 * uiScale
     height: implicitHeight
-    radius: 10
+    radius: 10 * uiScale
     color: area.containsMouse ? Theme.cardHover : Theme.card
     border.width: 1
     border.color: area.containsMouse ? "#39424f" : "#2b323d"
@@ -28,15 +29,15 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        spacing: 3
+        anchors.leftMargin: 12 * root.uiScale
+        anchors.rightMargin: 12 * root.uiScale
+        spacing: 3 * root.uiScale
 
         Text {
             width: parent.width
             text: root.title.length > 0 ? root.title : "без названия"
             color: root.title.length > 0 ? Theme.text : Theme.textFaint
-            font.pixelSize: 14
+            font.pixelSize: Math.round(14 * root.uiScale)
             wrapMode: Text.Wrap
             maximumLineCount: 4
             elide: Text.ElideRight
@@ -47,7 +48,7 @@ Rectangle {
             visible: root.notes.length > 0
             text: root.notes.replace(/\n/g, " ")
             color: Theme.textFaint
-            font.pixelSize: 11
+            font.pixelSize: Math.round(11 * root.uiScale)
             elide: Text.ElideRight
             maximumLineCount: 1
         }
@@ -73,7 +74,7 @@ Rectangle {
         }
 
         onPositionChanged: (mouse) => {
-            if (!pressed || mouse.button !== Qt.LeftButton)
+            if (!pressed || !(mouse.buttons & Qt.LeftButton))
                 return
             if (!moved && Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) < 8)
                 return

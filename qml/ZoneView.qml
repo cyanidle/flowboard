@@ -20,6 +20,8 @@ Item {
     property int cardCount: 0
     property var cardModel: null
     property Item stage: null
+    property real uiScale: 1
+    property string topZoneId: ""
     property bool active: false
     property bool dropTarget: false
 
@@ -43,7 +45,7 @@ Item {
     y: Math.max(0, Math.round((zoneY + dragDY) / grid) * grid)
     width: Math.max(minZoneWidth, Math.round((zoneW + dragDW) / grid) * grid)
     height: Math.max(minZoneHeight, Math.round((zoneH + dragDH) / grid) * grid)
-    z: zOrder + (dragging ? 2000 : 0)
+    z: (zoneId === topZoneId ? 1000 : 0) + zOrder + (dragging ? 2000 : 0)
 
     function containsBoardPoint(boardX, boardY) {
         return boardX >= x && boardX <= x + width && boardY >= y && boardY <= y + height
@@ -189,7 +191,7 @@ Item {
         Column {
             id: cardsColumn
             width: parent.width
-            spacing: 8
+            spacing: 8 * root.uiScale
 
             Repeater {
                 id: cardsRepeater
@@ -198,6 +200,7 @@ Item {
                 delegate: CardView {
                     width: cardsColumn.width
                     stage: root.stage
+                    uiScale: root.uiScale
                     cardId: model.cardId
                     title: model.title
                     notes: model.notes

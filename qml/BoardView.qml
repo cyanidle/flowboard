@@ -6,7 +6,9 @@ Item {
     id: root
 
     property string activeZoneId: ""
+    property string topZoneId: ""
     property string hoverZoneId: ""
+    property real uiScale: 1
     property alias stage: stageItem
     property real contentRight: 0
     property real contentBottom: 0
@@ -28,12 +30,15 @@ Item {
     }
 
     function zoneAt(boardX, boardY) {
-        for (let i = zonesRepeater.count - 1; i >= 0; --i) {
+        let best = null
+        for (let i = 0; i < zonesRepeater.count; ++i) {
             const zone = zonesRepeater.itemAt(i)
-            if (zone && zone.containsBoardPoint(boardX, boardY))
-                return zone
+            if (!zone || !zone.containsBoardPoint(boardX, boardY))
+                continue
+            if (!best || zone.z >= best.z)
+                best = zone
         }
-        return null
+        return best
     }
 
     function ensureVisible(zoneId) {
@@ -85,7 +90,16 @@ Item {
         })
     }
 
-    Component.onCompleted: refreshBounds()
+    Component.onCompleted: {
+        refreshBounds()
+        if (board.zones.count > 0)
+            topZoneId = board.zones.get(board.zones.count - 1).zoneId
+    }
+
+    onActiveZoneIdChanged: {
+        if (activeZoneId)
+            topZoneId = activeZoneId
+    }
 
     Flickable {
         id: view
@@ -127,13 +141,27 @@ Item {
                     zOrder: model.sort
                     cardCount: model.cardCount
                     cardModel: board.cards
+                    uiScale: root.uiScale
+                    topZoneId: root.topZoneId
                     active: root.activeZoneId === model.zoneId
                     dropTarget: root.hoverZoneId === model.zoneId
 
-                    onActivated: (zoneId) => root.activeZoneChosen(zoneId)
-                    onEditRequested: (zoneId) => root.zoneEditRequested(zoneId)
-                    onCardActivated: (cardId) => root.cardActivated(cardId)
-                    onCardDragStarted: (cardId, boardX, boardY, itemW, itemH) => root.beginCardDrag(cardId, boardX, boardY, itemW, itemH)
+                    onActivated: (zoneId) => {
+                        root.topZoneId = zoneId
+                        root.activeZoneChosen(zoneId)
+                    }
+                    onEditRequested: (zoneId) => {
+                        root.topZoneId = zoneId
+                        root.zoneEditRequested(zoneId)
+                    }
+                    onCardActivated: (cardId) => {
+                        root.topZoneId = model.zoneId
+                        root.cardActivated(cardId)
+                    }
+                    onCardDragStarted: (cardId, boardX, boardY, itemW, itemH) => {
+                        root.topZoneId = model.zoneId
+                        root.beginCardDrag(cardId, boardX, boardY, itemW, itemH)
+                    }
                     onCardDragMoved: (boardX, boardY) => root.moveCardGhost(boardX, boardY)
                     onCardDragFinished: (cardId, boardX, boardY) => root.endCardDrag(cardId, boardX, boardY)
                 }
@@ -158,10 +186,10 @@ Item {
                 Text {
                     id: ghostTitle
                     anchors.fill: parent
-                    anchors.margins: 10
+                    anchors.margins: 10 * root.uiScale
                     verticalAlignment: Text.AlignVCenter
                     color: Theme.text
-                    font.pixelSize: 14
+                    font.pixelSize: Math.round(14 * root.uiScale)
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
