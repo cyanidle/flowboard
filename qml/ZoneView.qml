@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Flowboard 1.0
 
 Item {
@@ -189,6 +190,9 @@ Item {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.cardAddRequested(root.zoneId)
             }
+
+            ToolTip.visible: addCardArea.containsMouse
+            ToolTip.text: "Новая карточка в зоне"
         }
     }
 
@@ -208,7 +212,6 @@ Item {
         MouseArea {
             id: bodyArea
             anchors.fill: parent
-            enabled: cardsFlick.contentHeight <= cardsFlick.height + 1
             cursorShape: root.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
             onPressed: (mouse) => root.beginDrag(bodyArea, mouse)
