@@ -8,12 +8,13 @@ Item {
     property string activeZoneId: ""
     property string topZoneId: ""
     property string hoverZoneId: ""
-    property real uiScale: 1
     property alias stage: stageItem
     property real contentRight: 0
     property real contentBottom: 0
     property real dragRight: 0
     property real dragBottom: 0
+
+    readonly property bool swipeEnabled: Qt.platform.os === "android" || Qt.platform.os === "ios"
 
     signal activeZoneChosen(string zoneId)
     signal cardActivated(string cardId)
@@ -36,6 +37,8 @@ Item {
     }
 
     function openFieldMenu(stageX, stageY) {
+        if (zoneAt(stageX, stageY))
+            return
         const point = root.mapFromItem(stageItem, stageX, stageY)
         boardMenu.boardX = stageX
         boardMenu.boardY = stageY
@@ -129,7 +132,7 @@ Item {
         id: view
         anchors.fill: parent
         clip: true
-        interactive: true
+        interactive: root.swipeEnabled
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: Math.max(width, Math.max(root.contentRight, root.dragRight) + board.gridStep * 2)
         contentHeight: Math.max(height, Math.max(root.contentBottom, root.dragBottom) + board.gridStep * 2)
@@ -162,6 +165,30 @@ Item {
             background: Rectangle { color: "transparent" }
         }
 
+        WheelHandler {
+            blocking: true
+
+            onWheel: (event) => {
+                const angle = event.angleDelta
+                const shift = (event.modifiers & Qt.ShiftModifier) !== 0
+                const horizontal = shift || (Math.abs(angle.x) > Math.abs(angle.y))
+                const delta = horizontal ? (angle.y !== 0 ? angle.y : angle.x) : angle.y
+                const step = 60
+
+                if (horizontal && view.contentWidth > view.width) {
+                    view.contentX = Math.max(0, Math.min(view.contentWidth - view.width,
+                                                          view.contentX - delta / 120 * step))
+                } else if (!horizontal && view.contentHeight > view.height) {
+                    view.contentY = Math.max(0, Math.min(view.contentHeight - view.height,
+                                                         view.contentY - delta / 120 * step))
+                } else if (view.contentWidth > view.width) {
+                    view.contentX = Math.max(0, Math.min(view.contentWidth - view.width,
+                                                          view.contentX - delta / 120 * step))
+                }
+                event.accepted = true
+            }
+        }
+
         Item {
             id: stageItem
             width: view.contentWidth
@@ -188,7 +215,6 @@ Item {
                     zOrder: model.sort
                     cardCount: model.cardCount
                     cardModel: board.cards
-                    uiScale: root.uiScale
                     topZoneId: root.topZoneId
                     active: root.activeZoneId === model.zoneId
                     dropTarget: root.hoverZoneId === model.zoneId
@@ -242,10 +268,10 @@ Item {
                 Text {
                     id: ghostTitle
                     anchors.fill: parent
-                    anchors.margins: 10 * root.uiScale
+                    anchors.margins: 10
                     verticalAlignment: Text.AlignVCenter
                     color: Theme.text
-                    font.pixelSize: Math.round(14 * root.uiScale)
+                    font.pixelSize: 14
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
                     elide: Text.ElideRight

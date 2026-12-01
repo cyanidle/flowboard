@@ -20,11 +20,22 @@ Dialog {
     }
 
     property bool autoSync: false
+    property real scaleValue: 1
+    property real scaleDraft: 1
+
+    signal scaleRequested(real value)
+
+    function applyScale(value) {
+        const clamped = Math.max(0.6, Math.min(2.0, Math.round(value * 10) / 10))
+        scaleDraft = clamped
+        scaleRequested(clamped)
+    }
 
     onOpened: {
         urlField.text = sync.serverUrl
         tokenField.text = sync.token
         autoSync = sync.enabled
+        scaleDraft = scaleValue
     }
 
     Column {
@@ -34,6 +45,64 @@ Dialog {
         anchors.top: parent.top
         anchors.margins: 20
         spacing: 12
+
+        Text {
+            height: 20
+            text: "Интерфейс"
+            color: Theme.text
+            font.pixelSize: 15
+            font.bold: true
+        }
+
+        Item {
+            width: parent.width
+            height: 36
+
+            Text {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Масштаб интерфейса"
+                color: Theme.textDim
+                font.pixelSize: 13
+            }
+
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+
+                FlatButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "−"
+                    width: 36
+                    enabled: root.scaleDraft > 0.6
+                    onClicked: root.applyScale(root.scaleDraft - 0.1)
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 52
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Math.round(root.scaleDraft * 100) + "%"
+                    color: Theme.text
+                    font.pixelSize: 13
+                }
+
+                FlatButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "+"
+                    width: 36
+                    enabled: root.scaleDraft < 2.0
+                    onClicked: root.applyScale(root.scaleDraft + 0.1)
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: Theme.panelBorder
+        }
 
         Text {
             height: 20

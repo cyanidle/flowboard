@@ -259,19 +259,22 @@ QVariantMap Board::cardData(const QString &cardId) const
 
 QString Board::addZone(const QString &title)
 {
+    double x = kBoardMargin;
+    double y = kBoardMargin;
     try {
         const QVector<Zone> zones = m_store.zones();
         double maxRight = kBoardMargin;
         for (const Zone &z : zones)
             maxRight = std::max(maxRight, z.x + z.w);
-
-        const double x = zones.isEmpty() ? kBoardMargin : maxRight + kZoneGap;
-        const double y = zones.isEmpty() ? kBoardMargin : zones.first().y;
-        return addZoneAt(title, x, y);
+        if (!zones.isEmpty()) {
+            x = maxRight + kZoneGap;
+            y = zones.first().y;
+        }
     } catch (const std::exception &e) {
         emit errorOccurred(QString::fromUtf8(e.what()));
         return {};
     }
+    return addZoneAt(title, x, y);
 }
 
 QString Board::addZoneAt(const QString &title, double x, double y)

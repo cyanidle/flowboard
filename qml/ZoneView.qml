@@ -5,6 +5,8 @@ import Flowboard 1.0
 Item {
     id: root
 
+    clip: true
+
     readonly property int grid: board.gridStep
 
     property string zoneId: ""
@@ -19,7 +21,6 @@ Item {
     property int cardCount: 0
     property var cardModel: null
     property Item stage: null
-    property real uiScale: 1
     property string topZoneId: ""
     property bool active: false
     property bool dropTarget: false
@@ -224,7 +225,7 @@ Item {
         Column {
             id: cardsColumn
             width: parent.width
-            spacing: 8 * root.uiScale
+            spacing: 8
 
             Repeater {
                 id: cardsRepeater
@@ -233,7 +234,6 @@ Item {
                 delegate: CardView {
                     width: cardsColumn.width
                     stage: root.stage
-                    uiScale: root.uiScale
                     cardId: model.cardId
                     title: model.title
                     notes: model.notes

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(flowboard VERSION 0.5.0 LANGUAGES CXX)
+project(flowboard VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,10 @@ add_library(flowcore STATIC
 target_include_directories(flowcore PUBLIC src)
 target_link_libraries(flowcore PUBLIC Qt6::Core Qt6::Sql Qt6::Network)
 
-qt_add_executable(flowboard src/main.cpp)
+qt_add_executable(flowboard
+    src/main.cpp
+    src/app/AppSettings.cpp
+)
 target_link_libraries(flowboard PRIVATE flowcore Qt6::Quick Qt6::QuickControls2)
 
 set(QML_FILES

@@ -9,7 +9,6 @@ Rectangle {
     property string notes: ""
     property Item stage: null
     property bool dragging: false
-    property real uiScale: 1
 
     signal activated(string cardId)
     signal dragStarted(string cardId, real boardX, real boardY, real itemW, real itemH)
@@ -17,9 +16,9 @@ Rectangle {
     signal dragFinished(string cardId, real boardX, real boardY)
     signal dragCanceled()
 
-    implicitHeight: content.implicitHeight + 22 * uiScale
+    implicitHeight: content.implicitHeight + 22
     height: implicitHeight
-    radius: 10 * uiScale
+    radius: 10
     color: area.containsMouse ? Theme.cardHover : Theme.card
     border.width: 1
     border.color: area.containsMouse ? "#39424f" : "#2b323d"
@@ -30,15 +29,15 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 12 * root.uiScale
-        anchors.rightMargin: 12 * root.uiScale
-        spacing: 3 * root.uiScale
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
+        spacing: 3
 
         Text {
             width: parent.width
             text: root.title.length > 0 ? root.title : "без названия"
             color: root.title.length > 0 ? Theme.text : Theme.textFaint
-            font.pixelSize: Math.round(14 * root.uiScale)
+            font.pixelSize: 14
             wrapMode: Text.Wrap
             maximumLineCount: 4
             elide: Text.ElideRight
@@ -49,7 +48,7 @@ Rectangle {
             visible: root.notes.length > 0
             text: root.notes.replace(/\n/g, " ")
             color: Theme.textFaint
-            font.pixelSize: Math.round(11 * root.uiScale)
+            font.pixelSize: 11
             elide: Text.ElideRight
             maximumLineCount: 1
         }

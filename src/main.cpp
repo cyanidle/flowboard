@@ -1,5 +1,6 @@
 #include "core/Board.h"
 #include "core/CardFilterModel.h"
+#include "app/AppSettings.h"
 #include "net/ApiServer.h"
 #include "net/SyncClient.h"
 
@@ -210,6 +211,7 @@ int runGui(int argc, char **argv)
 
     Board board(options.dbPath);
     SyncClient sync(board.store());
+    AppSettings appSettings;
 
     QObject::connect(&sync, &SyncClient::boardChanged, &board, &Board::reload);
     QObject::connect(&board, &Board::changed, &sync, [&sync] { sync.scheduleSync(); });
@@ -223,6 +225,7 @@ int runGui(int argc, char **argv)
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("board"), &board);
     engine.rootContext()->setContextProperty(QStringLiteral("sync"), &sync);
+    engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), &appSettings);
     engine.load(QUrl(QStringLiteral("qrc:/Main.qml")));
 
     if (engine.rootObjects().isEmpty())
